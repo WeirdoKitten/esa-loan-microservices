@@ -1,4 +1,4 @@
- import express, { Request, Response } from 'express';
+import express, { Request, Response } from 'express';
 import bodyParser from 'body-parser';
 import cors from 'cors';
 import axios from 'axios';
@@ -92,6 +92,36 @@ app.post('/api/loans/apply', async (req: Request, res: Response) => {
 
   } catch (err: any) {
     log('Loan service error', { target, error: err?.toString() });
+
+    res.status(500).json({
+      error: err?.toString(),
+      target,
+      details: err?.response?.data || null
+    });
+  }
+});
+
+// ==============================
+// LOAN HEALTH (WITH LOAD BALANCING)
+// ==============================
+app.get('/api/loans/health', async (_req: Request, res: Response) => {
+  const target = getLoanService();
+
+  try {
+    log('Forwarding loan health check', { target });
+
+    const r = await axios.get(
+      target + '/loans/health',
+      { timeout: 5000 }
+    );
+
+    res.json({
+      target,
+      data: r.data
+    });
+
+  } catch (err: any) {
+    log('Loan health error', { target, error: err?.toString() });
 
     res.status(500).json({
       error: err?.toString(),

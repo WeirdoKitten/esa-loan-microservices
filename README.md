@@ -36,9 +36,11 @@ Test examples
   curl -X POST http://localhost:3000/api/loans/apply -H "Content-Type: application/json" -d '{"userId":"good-user","amount":1000,"product":"STD","type":"UNSECURED"}'
 - Force blacklist fail (deterministic):
   curl -X POST http://localhost:3000/api/loans/apply -H "Content-Type: application/json" -d '{"userId":"user-bad-1","amount":1000,"product":"STD","type":"UNSECURED"}'
+- Check loan health via gateway:
+  curl http://localhost:3000/api/loans/health
+  Benefit: quick readiness check for loan-core through the gateway and shows which instance handled the request.
 - Check audit via gateway:
   curl http://localhost:3000/api/audit/APP001
   applicationId = APP001
   the audit data  is available at audit_logs/APP001.log 
 
- 
